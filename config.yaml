@@ -1,0 +1,96 @@
+# ============================================
+# 玄幻小说 Agent 配置文件
+# ============================================
+
+# LLM 配置（火山引擎 ARK）
+llm:
+  # model 填你在 ARK 控制台创建的推理接入点 Endpoint ID
+  # 格式如：ep-20250619xxxxx-xxxxx
+  # 在 https://console.volcengine.com/ark 创建推理接入点后获得
+  model: "ark-code-latest"
+  base_url: "https://ark.cn-beijing.volces.com/api/coding/v3"
+  temperature: 0.75
+  max_tokens: 4096
+  timeout: 300
+
+# Embedding 配置
+# 两种模式可选：
+#   huggingface: 本地模型，国内需设置 HF_ENDPOINT=https://hf-mirror.com（在 .env 中设置）
+#   ark: 火山引擎 ARK Embedding API，无需下载模型（需在 ARK 控制台创建 Embedding 接入点）
+embedding:
+  type: "huggingface"
+  huggingface:
+    # 优先使用本地模型路径（已通过 modelscope 下载）
+    # 如果本地路径不存在，回退到从 HuggingFace 下载
+    model_name: "./data/embedding_model/Xorbits/bge-small-zh-v1___5"
+    # model_name: "BAAI/bge-small-zh-v1.1"   # 备用：在线下载
+  # 切换到 ARK Embedding 时取消注释：
+  # type: "ark"
+  # ark:
+  #   model: "ep-your-embedding-endpoint-id"   # ARK Embedding 接入点 Endpoint ID
+  #   base_url: "https://ark.cn-beijing.volces.com/api/v3"
+
+# 记忆系统配置
+memory:
+  short_term:
+    window_size: 5                # 保留最近 N 轮对话
+    max_tokens: 4096              # 短期记忆最大 token 数
+  mid_term:
+    summary_interval: 3           # 每 N 章做一次摘要压缩
+    max_summary_tokens: 2048
+  long_term:
+    embedding_model: "./data/embedding_model/Xorbits/bge-small-zh-v1___5"
+    vector_store_path: "./data/vector_stores/long_term"
+    top_k: 5                      # 检索返回 top-k 条结果
+
+# 知识库配置
+knowledge:
+  plot:
+    chunk_size: 500               # 剧情文本分块大小
+    chunk_overlap: 50             # 分块重叠
+    vector_store_path: "./data/vector_stores/plot"
+    top_k: 5
+  external:
+    chunk_size: 800
+    chunk_overlap: 100
+    vector_store_path: "./data/vector_stores/external"
+    data_path: "./data/external_kb"
+    top_k: 3
+
+# 时序知识图谱配置
+temporal_graph:
+  graph_store_path: "./data/temporal_graph"
+  entity_extract_model: "ep-your-endpoint-id-here"  # 实体提取用的模型（同上 endpoint id）
+  # 时序层级: 卷 → 章 → 节
+  hierarchy_levels:
+    - name: "卷"
+      range: [1, 999]
+    - name: "章"
+      range: [1, 999]
+    - name: "节"
+      range: [1, 999]
+
+# 写作工作流配置
+workflow:
+  # 大纲规划
+  outline:
+    total_volumes: 1              # 总卷数
+    chapters_per_volume: 10       # 每卷章数
+    words_per_chapter: 2000       # 每章目标字数
+
+  # 生成策略
+  generation:
+    batch_size: 3                 # 批量生成章节数
+    consistency_check: true       # 是否做一致性检查
+    auto_save: true               # 是否自动保存
+
+  # 并发
+  concurrency:
+    max_parallel_outlines: 2      # 最大并行大纲数
+    max_parallel_chapters: 1      # 最大并行章节数（建议1保持连贯）
+
+# 输出配置
+output:
+  path: "./output"
+  format: "markdown"             # markdown / txt
+  save_intermediate: true        # 是否保存中间结果

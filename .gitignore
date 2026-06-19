@@ -1,0 +1,28 @@
+# 环境
+.env
+.venv/
+
+# 生成数据
+output/
+output_*/
+data/vector_stores/
+data/plot_summaries/
+data/temporal_graph/
+
+# 本地模型文件（可重新下载）
+data/embedding_model/
+
+# 打包文件
+novel-agent.tar.gz
+
+# 测试临时目录
+data/test_*/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# 系统
+.DS_Store
